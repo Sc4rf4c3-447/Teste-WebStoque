@@ -3,47 +3,61 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>WebStoque</title>
+<title>WebStoque | Controle de estoque</title>
+<meta name="theme-color" content="#24527a">
 <style>
-body{font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:1.45;color:#111;background:#fff;margin:0}
-.page{max-width:960px;margin:0 auto;padding:16px}
-h1{font-size:26px;margin:0}
-h2{font-size:19px;margin:28px 0 8px;border-bottom:1px solid #999;padding-bottom:4px}
-.topo{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px}
-nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
-nav button{padding:8px 16px;font-size:16px;border:1px solid #777;background:#eee;cursor:pointer;border-radius:3px}
-nav button[aria-current=page]{background:#1a56a0;color:#fff;border-color:#1a56a0;font-weight:bold}
-#msg{padding:10px 12px;margin-bottom:12px;border:1px solid #1a56a0;background:#e8f0fb}
-#msg.erro{border-color:#b00020;background:#fdeaee;color:#7a0016}
-table{border-collapse:collapse;width:100%;margin:6px 0}
-th,td{border:1px solid #bbb;padding:6px 8px;text-align:left}
-th{background:#eee}
+*{box-sizing:border-box}
+body{font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.45;color:#222;background:#eee;margin:0}
+.page{max-width:1080px;margin:18px auto;padding:18px 22px;background:#fff;border:1px solid #ccc}
+h1{font-size:26px;margin:0;color:#24527a}
+h2{font-size:19px;margin:25px 0 9px;color:#24527a;border-bottom:1px solid #bbb;padding-bottom:5px}
+.topo{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:14px;padding-bottom:12px;border-bottom:2px solid #24527a}
+nav{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:12px}
+nav button{padding:8px 13px;font-size:14px;border:1px solid #aaa;background:#e8e8e8;color:#222;cursor:pointer;border-radius:3px}
+nav button:hover{background:#dcdcdc}
+nav button[aria-current=page]{background:#24527a;color:#fff;border-color:#24527a;font-weight:bold}
+#msg{padding:9px 11px;margin:12px 0;border:1px solid #9ab5ce;background:#edf4fa;color:#234d70;border-radius:2px}
+#msg.erro{border-color:#d99;background:#fff0f0;color:#900}
+table{border-collapse:collapse;width:100%;margin:7px 0}
+th,td{border:1px solid #bbb;padding:7px 8px;text-align:left}
+th{background:#e8eef3;color:#222}
 .n{text-align:right}
 .wrap{overflow-x:auto}
 input,select,button{font:inherit}
-input[type=text],input[type=number],input[type=date],input[type=search],select{padding:6px;border:1px solid #777;border-radius:3px;background:#fff}
+input[type=text],input[type=number],input[type=date],input[type=search],select{padding:6px;border:1px solid #999;border-radius:2px;background:#fff}
 td input[type=number]{width:80px}
-.btn{padding:8px 16px;border:1px solid #1a56a0;background:#1a56a0;color:#fff;border-radius:3px;cursor:pointer;font-weight:bold}
-.btn.peq{padding:3px 10px;background:#fff;color:#111;border-color:#777;font-weight:normal}
+.btn{padding:8px 13px;border:1px solid #24527a;background:#24527a;color:#fff;border-radius:3px;cursor:pointer}
+.btn:hover{background:#193d5c}
+.btn.sec{background:#eee;color:#222;border-color:#aaa}
+.btn.peq{padding:3px 8px;background:#fff;color:#222;border-color:#888;font-weight:normal}
 .campos{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
-label{display:flex;flex-direction:column;gap:3px}
+label{display:flex;flex-direction:column;gap:4px}
 .s-vencido{color:#b00020;font-weight:bold}
-.s-avencer{color:#9a4a00;font-weight:bold}
+.s-avencer{color:#945000;font-weight:bold}
 .s-falta{color:#0b4f9c;font-weight:bold}
-.s-ok{color:#2a6b1f}
+.s-ok{color:#286321}
 .aviso{background:#fff8dc;border:1px solid #d9c46a;padding:8px 10px;margin:8px 0}
-.peq-txt{color:#555;font-size:14px}
+.peq-txt{color:#555;font-size:13px}
 .vazio{color:#555;margin:6px 0}
-.dest{background:#f4f4f4;padding:10px 12px;margin:8px 0}
-footer{margin-top:32px;padding-top:10px;border-top:1px solid #bbb;color:#555;font-size:14px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
-footer button{background:none;border:0;color:#1a56a0;text-decoration:underline;cursor:pointer;font-size:14px;padding:0}
-:focus-visible{outline:3px solid #f5a623;outline-offset:2px}
+.dest{background:#f4f4f4;border:1px solid #ccc;padding:10px 12px;margin:8px 0}
+.cards-valores{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:9px;margin:10px 0}
+.card-valor{border:1px solid #bbb;padding:10px 12px;background:#fafafa}
+.card-valor small{display:block;color:#555;margin-bottom:4px}
+.card-valor strong{font-size:18px}
+.card-valor .sub{font-size:13px;color:#555;margin-top:3px}
+footer{margin-top:28px;padding-top:12px;border-top:1px solid #bbb;color:#666;font-size:13px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+footer button{background:none;border:0;color:#24527a;text-decoration:underline;cursor:pointer;font-size:13px;padding:0}
+.acoes{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 16px}
+@media(max-width:640px){.page{margin:0;padding:13px;border:0}.topo{align-items:flex-start}h1{font-size:23px}nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}nav button{width:100%;padding:9px 5px}.campos{align-items:stretch}.campos label{width:100%}.campos input,.campos select{box-sizing:border-box;width:100%!important}table{font-size:13px}th,td{padding:6px}.cards-valores{grid-template-columns:repeat(2,minmax(0,1fr))}.card-valor strong{font-size:16px}}
+@media(max-width:390px){.cards-valores{grid-template-columns:1fr}}
+@media print{body{background:#fff;color:#000}.page{max-width:none;margin:0;padding:0;border:0} .topo,nav,footer,.acoes,#msg,button{display:none!important}h2{break-after:avoid}table{font-size:11px}th,td{padding:4px;border:1px solid #999}.cards-valores{grid-template-columns:repeat(2,1fr)}.card-valor{break-inside:avoid}}
+:focus-visible{outline:2px solid #e49b24;outline-offset:2px}
 </style>
 </head>
 <body>
 <div class="page">
 <div class="topo">
-  <h1>WebStoque</h1>
+  <div><h1>WebStoque</h1><div class="peq-txt">Controle de estoque, validade e perdas</div></div>
   <label style="flex-direction:row;align-items:center;gap:6px">Entrar como (simulado):
     <select id="perfil"></select></label>
 </div>
@@ -153,7 +167,8 @@ function viewInicio(){
   const descs=S.movs.filter(m=>m.tipo==='Descarte'),vDesc=descs.reduce((t,m)=>t+m.valor,0);
   const porCat={};descs.forEach(m=>{const l=S.lotes.find(x=>x.id===m.lote),c=cat(prod(l.prod).cat);porCat[c]=(porCat[c]||0)+m.valor});
   const av2='Notification' in window?Notification.permission:'nao';
-  return`<h2 style="margin-top:8px">Avisos de hoje</h2>
+  return`<div class="acoes"><button class="btn" id="exportar">Exportar estoque (CSV)</button><button class="btn sec" id="imprimir">Imprimir relatório</button></div>
+  <h2 style="margin-top:8px">Resumo do estoque</h2>
   <div class="dest">${partes.length?`<b>Atenção:</b> ${partes.join(', ')}.`:'Está tudo em dia.'}</div>
 
   <h2>Validade</h2>
@@ -168,12 +183,13 @@ function viewInicio(){
   ${falta.map(p=>`<tr><td>${esc(p.nome)}</td><td class="n">${disp(p)}</td><td class="n">${p.min}</td><td class="n"><b>${p.min-disp(p)}</b></td></tr>`).join('')}</table></div>`
   :'<p class="vazio">Nenhum produto abaixo do mínimo.</p>'}
 
-  <h2>Valores</h2>
-  <div class="wrap"><table><tr><th>Situação</th><th class="n">Unidades</th><th class="n">Valor</th></tr>
-  <tr><td>Em estoque, dentro da validade</td><td class="n">${uEst}</td><td class="n">${rs(vEst)}</td></tr>
-  <tr><td>Desse total, a vencer em até ${S.alertDays} dias</td><td class="n">${uAv}</td><td class="n">${rs(vAv)}</td></tr>
-  <tr><td>Vencido, ainda no estoque</td><td class="n">${uVenc}</td><td class="n">${rs(vVenc)}</td></tr>
-  <tr><td><b>Já descartado (registro)</b></td><td class="n">${descs.reduce((t,m)=>t+m.qtd,0)}</td><td class="n"><b>${rs(vDesc)}</b></td></tr></table></div>
+  <h2>Resumo financeiro</h2>
+  <div class="cards-valores">
+    <div class="card-valor"><small>Valor em estoque válido</small><strong>${rs(vEst)}</strong><div class="sub">${uEst} unidades disponíveis</div></div>
+    <div class="card-valor"><small>Dentro do prazo de atenção</small><strong>${rs(vAv)}</strong><div class="sub">${uAv} unidades a vencer em até ${S.alertDays} dias</div></div>
+    <div class="card-valor"><small>Vencido ainda no estoque</small><strong>${rs(vVenc)}</strong><div class="sub">${uVenc} unidades aguardando descarte</div></div>
+    <div class="card-valor"><small>Perdas já registradas</small><strong>${rs(vDesc)}</strong><div class="sub">${descs.reduce((t,m)=>t+m.qtd,0)} unidades descartadas</div></div>
+  </div>
   ${Object.keys(porCat).length?`<p style="margin-bottom:0"><b>Descartado por categoria</b></p><div class="wrap"><table><tr><th>Categoria</th><th class="n">Valor descartado</th></tr>
   ${Object.entries(porCat).sort((x,y)=>y[1]-x[1]).map(([c,t])=>`<tr><td>${esc(c)}</td><td class="n">${rs(t)}</td></tr>`).join('')}</table></div>`:'<p class="vazio">Nenhum descarte registrado.</p>'}
 
@@ -208,11 +224,14 @@ function drawTable(){
     const txt=(p.nome+' '+cat(p.cat)+' '+p.cod).toLowerCase();
     return(!q||txt.includes(q))&&(filtro==='todos'||flags(p).includes(filtro))});
   $('#tb').innerHTML=rows.length?rows.map(p=>{
-    const prox=lotesDe(p).sort((a,b)=>a.val.localeCompare(b.val))[0];
+    const validos=lotesDe(p).filter(l=>dias(l.val)>=0).sort((a,b)=>a.val.localeCompare(b.val));
+    const vencidos=lotesDe(p).filter(l=>dias(l.val)<0);
+    const prox=validos[0];
+    const textoVal=prox?br(prox.val):(vencidos.length?'Possui lotes vencidos':'-');
     return`<tr><td>${esc(p.nome)}</td><td>${esc(cat(p.cat))}</td><td class="n">${disp(p)}</td>
     <td class="n">${gerente()?`<input type="number" min="0" value="${p.min}" data-min="${p.id}" aria-label="Estoque mínimo de ${esc(p.nome)}">`:p.min}</td>
     <td class="n">${disp(p)?rs(valorProd(p)/disp(p)):'-'}</td>
-    <td class="n">${rs(valorProd(p))}</td><td>${prox?br(prox.val):'-'}</td><td>${st(flags(p))}</td></tr>`}).join('')
+    <td class="n">${rs(valorProd(p))}</td><td>${textoVal}</td><td>${st(flags(p))}</td></tr>`}).join('')
     :'<tr><td colspan="8">Nenhum produto encontrado.</td></tr>';
   $('#vt').innerHTML='<b>Valor total em estoque:</b> '+rs(S.prods.reduce((t,p)=>t+valorProd(p),0));
 }
@@ -236,8 +255,11 @@ function viewMov(){
 }
 const tipoAtual=()=>$('#m-tipo').value;
 function fillLotes(){
-  const p=prod(+$('#m-prod').value),ls=lotesDe(p).sort((a,b)=>a.val.localeCompare(b.val));
-  $('#m-lote').innerHTML=ls.length?ls.map(l=>`<option value="${l.id}">${br(l.val)} - ${l.qtd} un. a ${rs(l.custo)}${loteStatus(l)==='vencido'?' (vencido)':''}</option>`).join(''):'<option value="">Sem lotes com estoque</option>';
+  const p=prod(+$('#m-prod').value),tipo=tipoAtual();
+  let ls=lotesDe(p);
+  if(tipo==='Saída')ls=ls.filter(l=>dias(l.val)>=0);
+  ls.sort((a,b)=>a.val.localeCompare(b.val));
+  $('#m-lote').innerHTML=ls.length?ls.map(l=>`<option value="${l.id}">${br(l.val)} - ${l.qtd} un. a ${rs(l.custo)}${loteStatus(l)==='vencido'?' (vencido)':''}</option>`).join(''):`<option value="">${tipo==='Saída'?'Sem lotes válidos com estoque':'Sem lotes com estoque'}</option>`;
 }
 function toggleTipo(){
   const t=tipoAtual();
@@ -248,8 +270,8 @@ function toggleTipo(){
 function preview(){
   const t=tipoAtual(),n=$('#m-nota');if(!n)return;
   const q=Math.floor(+$('#m-qtd').value)||0;
-  if(t==='Descarte'){const l=S.lotes.find(x=>x.id===+$('#m-lote').value);n.textContent=l?`Valor da perda: ${rs(q*l.custo)} (${q} un. a ${rs(l.custo)}, o custo desse lote). Os lotes que vencem primeiro aparecem primeiro na lista.`:'Esse produto não tem lote com estoque.'}
-  else if(t==='Saída')n.textContent='Os lotes que vencem primeiro aparecem primeiro na lista.';
+  if(t==='Descarte'){const l=S.lotes.find(x=>x.id===+$('#m-lote').value);n.textContent=l?`Valor da perda: ${rs(q*l.custo)} (${q} un. a ${rs(l.custo)}, o custo desse lote). Selecione o motivo do descarte.`:'Esse produto não tem lote com estoque.'}
+  else if(t==='Saída')n.textContent='Somente lotes dentro da validade são exibidos. A lista prioriza os que vencem primeiro; selecione o lote utilizado na saída.';
   else{const c=+$('#m-custo').value||0;n.textContent=`Informe a validade e o custo por unidade do que chegou. Valor desta entrada: ${rs(q*c)}.`}
 }
 
@@ -275,6 +297,22 @@ function viewHist(){
     :'<tr><td colspan="7">Nenhuma movimentação ainda.</td></tr>'}</table></div>`;
 }
 
+function exportarCSV(){
+  const linhas=[['Produto','Categoria','Código','Estoque válido','Estoque mínimo','Custo médio (R$)','Valor em estoque (R$)','Próxima validade','Lotes vencidos']];
+  S.prods.forEach(p=>{
+    const validos=lotesDe(p).filter(l=>dias(l.val)>=0);
+    const vencidos=lotesDe(p).filter(l=>dias(l.val)<0);
+    const qtd=validos.reduce((a,l)=>a+l.qtd,0);
+    const valor=validos.reduce((a,l)=>a+l.qtd*l.custo,0);
+    const prox=[...validos].sort((a,b)=>a.val.localeCompare(b.val))[0];
+    linhas.push([p.nome,cat(p.cat),p.cod,qtd,p.min,qtd?valor/qtd:0,valor,prox?br(prox.val):'',vencidos.reduce((a,l)=>a+l.qtd,0)]);
+  });
+  const csv='\uFEFF'+linhas.map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\r\n');
+  const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download='relatorio-webstoque.csv';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+  msg('Relatório CSV exportado.');
+}
+
 function render(){
   const n=contaAlertas();
   $('#nav').innerHTML=tabsAtuais().map(([k,t])=>`<button data-tab="${k}"${tab===k?' aria-current="page"':''}>${t}${k==='inicio'&&n?` (${n} avisos)`:''}</button>`).join('');
@@ -288,13 +326,17 @@ function render(){
 
 /* eventos */
 document.addEventListener('click',e=>{
-  const t=e.target.closest('[data-tab],[data-desc],#nu-add,#np-add,#m-go,#reset,#avisos');if(!t)return;
+  const t=e.target.closest('[data-tab],[data-desc],#nu-add,#np-add,#m-go,#reset,#avisos,#exportar,#imprimir');if(!t)return;
   if(t.dataset.tab)return go(t.dataset.tab);
+  if(t.id==='exportar')return exportarCSV();
+  if(t.id==='imprimir'){window.print();return;}
   if(t.id==='reset'){S=seed();save();msg('');render();return msg('Dados de exemplo restaurados.')}
   if(t.id==='avisos')return Notification.requestPermission().then(r=>{render();msg(r==='granted'?'Avisos do navegador ativados.':'Os avisos não foram permitidos.',r!=='granted')});
   if(t.dataset.desc){
     const l=S.lotes.find(x=>x.id===+t.dataset.desc);if(!l||l.qtd<=0)return;
-    const p=prod(l.prod),q=l.qtd,m=registrar(l,'Descarte',q,'Vencido');
+    const p=prod(l.prod),q=l.qtd,valor=q*l.custo;
+    if(!confirm(`Confirmar descarte?\nProduto: ${p.nome}\nQuantidade: ${q} unidades\nValor da perda: ${rs(valor)}`))return;
+    const m=registrar(l,'Descarte',q,'Vencido');
     render();return msg(`Lote de ${p.nome} descartado: ${q} un., perda de ${rs(m.valor)}.`)}
   if(t.id==='nu-add'){
     const nome=$('#nu-nome').value.trim(),mail=$('#nu-mail').value.trim().toLowerCase();
@@ -325,8 +367,10 @@ document.addEventListener('click',e=>{
       if(!lote){lote={id:S.next.lote++,prod:p.id,val,qtd:0,custo};S.lotes.push(lote)}
     }else{
       lote=S.lotes.find(l=>l.id===+$('#m-lote').value);
-      if(!lote)return msg('Esse produto não tem lote com estoque.',1);
+      if(!lote)return msg(tipo==='Saída'?'Esse produto não tem lote válido com estoque.':'Esse produto não tem lote com estoque.',1);
+      if(tipo==='Saída'&&dias(lote.val)<0)return msg('Não é possível registrar saída de um lote vencido. Faça o descarte.',1);
       if(qtd>lote.qtd)return msg(`O lote só tem ${lote.qtd} unidades.`,1);
+      if(tipo==='Descarte'&&!confirm(`Confirmar descarte?\nProduto: ${p.nome}\nLote: ${br(lote.val)}\nQuantidade: ${qtd} unidades\nMotivo: ${$('#m-mot').value}\nValor da perda: ${rs(qtd*lote.custo)}`))return;
     }
     const m=registrar(lote,tipo,qtd,tipo==='Descarte'?$('#m-mot').value:null);
     render();
@@ -356,4 +400,3 @@ render();
 </script>
 </body>
 </html>
-
