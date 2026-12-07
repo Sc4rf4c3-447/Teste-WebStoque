@@ -1,1 +1,359 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WebStoque</title>
+<style>
+body{font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:1.45;color:#111;background:#fff;margin:0}
+.page{max-width:960px;margin:0 auto;padding:16px}
+h1{font-size:26px;margin:0}
+h2{font-size:19px;margin:28px 0 8px;border-bottom:1px solid #999;padding-bottom:4px}
+.topo{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+nav button{padding:8px 16px;font-size:16px;border:1px solid #777;background:#eee;cursor:pointer;border-radius:3px}
+nav button[aria-current=page]{background:#1a56a0;color:#fff;border-color:#1a56a0;font-weight:bold}
+#msg{padding:10px 12px;margin-bottom:12px;border:1px solid #1a56a0;background:#e8f0fb}
+#msg.erro{border-color:#b00020;background:#fdeaee;color:#7a0016}
+table{border-collapse:collapse;width:100%;margin:6px 0}
+th,td{border:1px solid #bbb;padding:6px 8px;text-align:left}
+th{background:#eee}
+.n{text-align:right}
+.wrap{overflow-x:auto}
+input,select,button{font:inherit}
+input[type=text],input[type=number],input[type=date],input[type=search],select{padding:6px;border:1px solid #777;border-radius:3px;background:#fff}
+td input[type=number]{width:80px}
+.btn{padding:8px 16px;border:1px solid #1a56a0;background:#1a56a0;color:#fff;border-radius:3px;cursor:pointer;font-weight:bold}
+.btn.peq{padding:3px 10px;background:#fff;color:#111;border-color:#777;font-weight:normal}
+.campos{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
+label{display:flex;flex-direction:column;gap:3px}
+.s-vencido{color:#b00020;font-weight:bold}
+.s-avencer{color:#9a4a00;font-weight:bold}
+.s-falta{color:#0b4f9c;font-weight:bold}
+.s-ok{color:#2a6b1f}
+.aviso{background:#fff8dc;border:1px solid #d9c46a;padding:8px 10px;margin:8px 0}
+.peq-txt{color:#555;font-size:14px}
+.vazio{color:#555;margin:6px 0}
+.dest{background:#f4f4f4;padding:10px 12px;margin:8px 0}
+footer{margin-top:32px;padding-top:10px;border-top:1px solid #bbb;color:#555;font-size:14px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+footer button{background:none;border:0;color:#1a56a0;text-decoration:underline;cursor:pointer;font-size:14px;padding:0}
+:focus-visible{outline:3px solid #f5a623;outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="page">
+<div class="topo">
+  <h1>WebStoque</h1>
+  <label style="flex-direction:row;align-items:center;gap:6px">Entrar como (simulado):
+    <select id="perfil"></select></label>
+</div>
+<nav id="nav" aria-label="Menu"></nav>
+<div id="msg" hidden role="status"></div>
+<main id="view"></main>
+<footer><span>Protótipo de trabalho acadêmico. Os dados ficam só neste navegador.</span><button id="reset">Restaurar dados de exemplo</button></footer>
+</div>
+
+<script>
+const KEY='webstoque-v4';
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const addDays=n=>{const d=new Date();d.setDate(d.getDate()+n);return iso(d)};
+const today0=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
+const dias=v=>Math.round((new Date(v+'T00:00:00')-today0())/864e5);
+const br=v=>v.split('-').reverse().join('/');
+const rs=n=>n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pl=(n,a,b)=>n===1?a:b;
+const $=s=>document.querySelector(s);
+
+function seed(){
+  const now=new Date().toISOString();
+  return{me:1,alertDays:7,
+    users:[{id:1,nome:'Ana Souza',email:'ana@mercado.com',perfil:'Funcionário'},{id:2,nome:'Carlos Lima',email:'carlos@mercado.com',perfil:'Gerente'},{id:3,nome:'Bia Rocha',email:'bia@mercado.com',perfil:'Funcionário'}],
+    cats:[{id:1,nome:'Laticínios'},{id:2,nome:'Grãos'},{id:3,nome:'Bebidas'},{id:4,nome:'Carnes'},{id:5,nome:'Padaria'}],
+    prods:[
+      {id:1,nome:'Leite integral 1 L',cod:'7891000100103',min:20,cat:1},
+      {id:2,nome:'Iogurte natural 170 g',cod:'7891000100202',min:15,cat:1},
+      {id:3,nome:'Arroz 5 kg',cod:'7891000100301',min:10,cat:2},
+      {id:4,nome:'Feijão preto 1 kg',cod:'7891000100400',min:10,cat:2},
+      {id:5,nome:'Suco de laranja 1 L',cod:'7891000100509',min:12,cat:3},
+      {id:6,nome:'Pão de forma',cod:'7891000100608',min:8,cat:5},
+      {id:7,nome:'Peito de frango 1 kg',cod:'7891000100707',min:10,cat:4},
+      {id:8,nome:'Queijo mussarela fatiado',cod:'7891000100806',min:6,cat:1}],
+    lotes:[
+      {id:1,prod:1,val:addDays(-2),qtd:6,custo:4.5},{id:2,prod:1,val:addDays(5),qtd:30,custo:4.8},
+      {id:3,prod:2,val:addDays(3),qtd:8,custo:2.8},{id:4,prod:3,val:addDays(180),qtd:40,custo:28.9},
+      {id:5,prod:4,val:addDays(120),qtd:6,custo:8.9},{id:6,prod:5,val:addDays(10),qtd:24,custo:7.5},
+      {id:7,prod:6,val:addDays(2),qtd:12,custo:7.2},{id:8,prod:7,val:addDays(4),qtd:9,custo:16.9},
+      {id:9,prod:6,val:addDays(-1),qtd:0,custo:7.2}],
+    movs:[
+      {id:1,lote:2,user:2,tipo:'Entrada',qtd:30,valor:144,dt:now},
+      {id:2,lote:8,user:1,tipo:'Entrada',qtd:9,valor:152.1,dt:now},
+      {id:3,lote:1,user:1,tipo:'Descarte',qtd:3,motivo:'Vencido',valor:13.5,dt:now},
+      {id:4,lote:9,user:2,tipo:'Descarte',qtd:5,motivo:'Vencido',valor:36,dt:now}],
+    next:{prod:9,lote:10,mov:5,user:4}};
+}
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
+if(!S||!S.prods)S=seed();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+/* regras de negócio */
+const loteStatus=l=>{const d=dias(l.val);return d<0?'vencido':d<=S.alertDays?'avencer':'ok'};
+const lotesDe=p=>S.lotes.filter(l=>l.prod===p.id&&l.qtd>0);
+const disp=p=>lotesDe(p).filter(l=>dias(l.val)>=0).reduce((a,l)=>a+l.qtd,0);
+const flags=p=>{const f=[],ls=lotesDe(p);
+  if(ls.some(l=>loteStatus(l)==='vencido'))f.push('vencido');
+  if(ls.some(l=>loteStatus(l)==='avencer'))f.push('avencer');
+  if(disp(p)<p.min)f.push('falta');
+  return f};
+const LBL={vencido:'Vencido',avencer:'A vencer',falta:'Em falta',ok:'Em dia'};
+const st=f=>(f.length?f:['ok']).map(x=>`<span class="s-${x}">${LBL[x]}</span>`).join(', ');
+const prod=id=>S.prods.find(p=>p.id===id);
+const cat=id=>(S.cats.find(c=>c.id===id)||{}).nome||'';
+const me=()=>S.users.find(u=>u.id===S.me)||S.users[0];
+const gerente=()=>me().perfil==='Gerente';
+const userName=id=>{const u=S.users.find(x=>x.id===id);return u?u.nome:'-'};
+const diasTxt=d=>d<0?`venceu há ${-d} dia${d===-1?'':'s'}`:d===0?'vence hoje':`vence em ${d} dia${d===1?'':'s'}`;
+const valorProd=p=>lotesDe(p).filter(l=>dias(l.val)>=0).reduce((t,l)=>t+l.qtd*l.custo,0);
+const ultimoCusto=p=>{const ls=S.lotes.filter(l=>l.prod===p.id);return ls.length?ls[ls.length-1].custo:''};
+const contaAlertas=()=>S.lotes.filter(l=>l.qtd>0&&loteStatus(l)!=='ok').length+S.prods.filter(p=>disp(p)<p.min).length;
+
+/* único lugar que mexe no estoque */
+function registrar(lote,tipo,qtd,motivo){
+  const p=prod(lote.prod),antes=flags(p);
+  if(tipo==='Entrada')lote.qtd+=qtd;else lote.qtd-=qtd;
+  const m={id:S.next.mov++,lote:lote.id,user:S.me,tipo,qtd,dt:new Date().toISOString()};
+  m.valor=Math.round(qtd*lote.custo*100)/100;if(tipo==='Descarte')m.motivo=motivo;
+  S.movs.push(m);save();
+  const novos=flags(p).filter(x=>!antes.includes(x));
+  if(novos.length)avisar(`${p.nome}: ${novos.map(x=>LBL[x]).join(', ')}`);
+  return m;
+}
+function avisar(txt){try{if('Notification' in window&&Notification.permission==='granted')new Notification('WebStoque',{body:txt})}catch(e){}}
+
+let tab='inicio',filtro='todos',busca='';
+const TABS=[['inicio','Início'],['produtos','Produtos'],['mov','Movimentar estoque'],['hist','Histórico']];
+const tabsAtuais=()=>TABS.concat(gerente()?[['usuarios','Usuários']]:[]);
+function msg(t,erro){const m=$('#msg');m.hidden=!t;m.textContent=t||'';m.className=erro?'erro':''}
+function go(t,f){tab=t;if(f)filtro=f;msg('');render()}
+
+/* telas */
+function viewInicio(){
+  const ls=S.lotes.filter(l=>l.qtd>0);
+  const atencao=ls.filter(l=>loteStatus(l)!=='ok').sort((x,y)=>x.val.localeCompare(y.val));
+  const venc=atencao.filter(l=>loteStatus(l)==='vencido'),av=atencao.length-venc.length;
+  const falta=S.prods.filter(p=>disp(p)<p.min);
+  const partes=[venc.length&&`${venc.length} ${pl(venc.length,'lote vencido','lotes vencidos')}`,av&&`${av} ${pl(av,'lote perto de vencer','lotes perto de vencer')}`,falta.length&&`${falta.length} ${pl(falta.length,'produto abaixo do mínimo','produtos abaixo do mínimo')}`].filter(Boolean);
+  const vl=l=>l.qtd*l.custo;
+  const dentro=ls.filter(l=>dias(l.val)>=0),avl=ls.filter(l=>loteStatus(l)==='avencer');
+  const soma=(arr,f)=>arr.reduce((t,x)=>t+f(x),0);
+  const vEst=soma(dentro,vl),uEst=soma(dentro,l=>l.qtd),vAv=soma(avl,vl),uAv=soma(avl,l=>l.qtd);
+  const vVenc=soma(venc,vl),uVenc=soma(venc,l=>l.qtd);
+  const descs=S.movs.filter(m=>m.tipo==='Descarte'),vDesc=descs.reduce((t,m)=>t+m.valor,0);
+  const porCat={};descs.forEach(m=>{const l=S.lotes.find(x=>x.id===m.lote),c=cat(prod(l.prod).cat);porCat[c]=(porCat[c]||0)+m.valor});
+  const av2='Notification' in window?Notification.permission:'nao';
+  return`<h2 style="margin-top:8px">Avisos de hoje</h2>
+  <div class="dest">${partes.length?`<b>Atenção:</b> ${partes.join(', ')}.`:'Está tudo em dia.'}</div>
+
+  <h2>Validade</h2>
+  ${atencao.length?`<div class="wrap"><table><tr><th>Produto</th><th>Validade</th><th class="n">Quantidade</th><th>Situação</th><th></th></tr>
+  ${atencao.map(l=>{const p=prod(l.prod),s=loteStatus(l);
+    return`<tr><td>${esc(p.nome)}</td><td>${br(l.val)} (${diasTxt(dias(l.val))})</td><td class="n">${l.qtd}</td><td>${st([s])}</td>
+    <td>${s==='vencido'?`<button class="btn peq" data-desc="${l.id}">Descartar (${rs(l.qtd*l.custo)})</button>`:''}</td></tr>`}).join('')}</table></div>`
+  :'<p class="vazio">Nenhum lote vencido ou perto de vencer.</p>'}
+
+  <h2>Produtos para repor</h2>
+  ${falta.length?`<div class="wrap"><table><tr><th>Produto</th><th class="n">Em estoque</th><th class="n">Mínimo</th><th class="n">Falta repor</th></tr>
+  ${falta.map(p=>`<tr><td>${esc(p.nome)}</td><td class="n">${disp(p)}</td><td class="n">${p.min}</td><td class="n"><b>${p.min-disp(p)}</b></td></tr>`).join('')}</table></div>`
+  :'<p class="vazio">Nenhum produto abaixo do mínimo.</p>'}
+
+  <h2>Valores</h2>
+  <div class="wrap"><table><tr><th>Situação</th><th class="n">Unidades</th><th class="n">Valor</th></tr>
+  <tr><td>Em estoque, dentro da validade</td><td class="n">${uEst}</td><td class="n">${rs(vEst)}</td></tr>
+  <tr><td>Desse total, a vencer em até ${S.alertDays} dias</td><td class="n">${uAv}</td><td class="n">${rs(vAv)}</td></tr>
+  <tr><td>Vencido, ainda no estoque</td><td class="n">${uVenc}</td><td class="n">${rs(vVenc)}</td></tr>
+  <tr><td><b>Já descartado (registro)</b></td><td class="n">${descs.reduce((t,m)=>t+m.qtd,0)}</td><td class="n"><b>${rs(vDesc)}</b></td></tr></table></div>
+  ${Object.keys(porCat).length?`<p style="margin-bottom:0"><b>Descartado por categoria</b></p><div class="wrap"><table><tr><th>Categoria</th><th class="n">Valor descartado</th></tr>
+  ${Object.entries(porCat).sort((x,y)=>y[1]-x[1]).map(([c,t])=>`<tr><td>${esc(c)}</td><td class="n">${rs(t)}</td></tr>`).join('')}</table></div>`:'<p class="vazio">Nenhum descarte registrado.</p>'}
+
+  <h2>Configuração dos avisos</h2>
+  ${gerente()?`<label style="max-width:360px">Avisar quantos dias antes de vencer?<input type="number" id="alertDays" min="1" max="60" value="${S.alertDays}"></label>`
+  :`<p>Os lotes aparecem como "A vencer" ${S.alertDays} dias antes da validade. Só o gerente pode mudar isso.</p>`}
+  ${av2==='granted'?'<p class="peq-txt">Avisos do navegador: ativados.</p>':av2==='denied'?'<p class="peq-txt">Avisos do navegador: bloqueados nas configurações do site.</p>':av2==='nao'?'':'<p><button class="btn peq" id="avisos">Ativar avisos do navegador</button></p>'}`;
+}
+
+function viewProdutos(){
+  return`<h2 style="margin-top:8px">Produtos</h2>
+  ${gerente()?`<div class="dest"><b>Cadastrar novo produto</b>
+    <div class="campos" style="margin-top:8px">
+      <label>Nome<input type="text" id="np-nome" maxlength="60"></label>
+      <label>Categoria<select id="np-cat">${S.cats.map(c=>`<option value="${c.id}">${esc(c.nome)}</option>`).join('')}</select></label>
+      <label>Código de barras<input type="text" id="np-cod" inputmode="numeric" maxlength="14"></label>
+      <label>Estoque mínimo<input type="number" id="np-min" min="0" value="10" style="width:100px"></label>
+      <button class="btn" id="np-add">Cadastrar</button>
+    </div></div>`:`<p class="aviso">Você está como funcionário. Para cadastrar produto ou mudar o mínimo, entre como gerente (lá em cima).</p>`}
+  <div class="campos" style="margin:10px 0">
+    <label>Buscar<input type="search" id="busca" placeholder="nome, categoria ou código" value="${esc(busca)}" style="width:260px"></label>
+    <label>Mostrar<select id="filtro">
+      ${[['todos','Todos'],['vencido','Com lote vencido'],['avencer','Com lote a vencer'],['falta','Em falta']].map(([v,t])=>`<option value="${v}"${filtro===v?' selected':''}>${t}</option>`).join('')}</select></label>
+  </div>
+  <div class="wrap"><table><thead><tr><th>Produto</th><th>Categoria</th><th class="n">Em estoque</th><th class="n">Mínimo</th><th class="n">Custo médio</th><th class="n">Valor em estoque</th><th>Próxima validade</th><th>Situação</th></tr></thead><tbody id="tb"></tbody></table></div>
+  <p id="vt"></p>
+  <p class="peq-txt">O estoque e o valor contam só os lotes que ainda estão dentro da validade.</p>`;
+}
+function drawTable(){
+  const q=busca.trim().toLowerCase();
+  const rows=S.prods.filter(p=>{
+    const txt=(p.nome+' '+cat(p.cat)+' '+p.cod).toLowerCase();
+    return(!q||txt.includes(q))&&(filtro==='todos'||flags(p).includes(filtro))});
+  $('#tb').innerHTML=rows.length?rows.map(p=>{
+    const prox=lotesDe(p).sort((a,b)=>a.val.localeCompare(b.val))[0];
+    return`<tr><td>${esc(p.nome)}</td><td>${esc(cat(p.cat))}</td><td class="n">${disp(p)}</td>
+    <td class="n">${gerente()?`<input type="number" min="0" value="${p.min}" data-min="${p.id}" aria-label="Estoque mínimo de ${esc(p.nome)}">`:p.min}</td>
+    <td class="n">${disp(p)?rs(valorProd(p)/disp(p)):'-'}</td>
+    <td class="n">${rs(valorProd(p))}</td><td>${prox?br(prox.val):'-'}</td><td>${st(flags(p))}</td></tr>`}).join('')
+    :'<tr><td colspan="8">Nenhum produto encontrado.</td></tr>';
+  $('#vt').innerHTML='<b>Valor total em estoque:</b> '+rs(S.prods.reduce((t,p)=>t+valorProd(p),0));
+}
+
+function viewMov(){
+  return`<h2 style="margin-top:8px">Movimentar estoque</h2>
+  <div class="campos">
+    <label>Produto<select id="m-prod">${S.prods.map(p=>`<option value="${p.id}">${esc(p.nome)}</option>`).join('')}</select></label>
+    <label>O que aconteceu?<select id="m-tipo">
+      <option value="Entrada">Entrada (chegou mercadoria)</option>
+      <option value="Saída">Saída (venda ou retirada)</option>
+      <option value="Descarte">Descarte (jogou fora)</option></select></label>
+    <label>Quantidade<input type="number" id="m-qtd" min="1" value="1" style="width:100px"></label>
+    <label id="w-val">Validade do lote<input type="date" id="m-val"></label>
+    <label id="w-custo">Custo por unidade (R$)<input type="number" id="m-custo" min="0" step="0.01" style="width:130px"></label>
+    <label id="w-lote" hidden>Lote<select id="m-lote"></select></label>
+    <label id="w-mot" hidden>Motivo<select id="m-mot"><option>Vencido</option><option>Danificado</option><option>Outro</option></select></label>
+    <button class="btn" id="m-go">Registrar</button>
+  </div>
+  <p class="peq-txt" id="m-nota"></p>`;
+}
+const tipoAtual=()=>$('#m-tipo').value;
+function fillLotes(){
+  const p=prod(+$('#m-prod').value),ls=lotesDe(p).sort((a,b)=>a.val.localeCompare(b.val));
+  $('#m-lote').innerHTML=ls.length?ls.map(l=>`<option value="${l.id}">${br(l.val)} - ${l.qtd} un. a ${rs(l.custo)}${loteStatus(l)==='vencido'?' (vencido)':''}</option>`).join(''):'<option value="">Sem lotes com estoque</option>';
+}
+function toggleTipo(){
+  const t=tipoAtual();
+  $('#w-val').hidden=t!=='Entrada';$('#w-custo').hidden=t!=='Entrada';$('#w-lote').hidden=t==='Entrada';$('#w-mot').hidden=t!=='Descarte';
+  if(t!=='Entrada')fillLotes();else $('#m-custo').value=ultimoCusto(prod(+$('#m-prod').value));
+  preview();
+}
+function preview(){
+  const t=tipoAtual(),n=$('#m-nota');if(!n)return;
+  const q=Math.floor(+$('#m-qtd').value)||0;
+  if(t==='Descarte'){const l=S.lotes.find(x=>x.id===+$('#m-lote').value);n.textContent=l?`Valor da perda: ${rs(q*l.custo)} (${q} un. a ${rs(l.custo)}, o custo desse lote). Os lotes que vencem primeiro aparecem primeiro na lista.`:'Esse produto não tem lote com estoque.'}
+  else if(t==='Saída')n.textContent='Os lotes que vencem primeiro aparecem primeiro na lista.';
+  else{const c=+$('#m-custo').value||0;n.textContent=`Informe a validade e o custo por unidade do que chegou. Valor desta entrada: ${rs(q*c)}.`}
+}
+
+function viewUsuarios(){
+  return`<h2 style="margin-top:8px">Usuários</h2>
+  <div class="dest"><b>Cadastrar usuário</b>
+    <div class="campos" style="margin-top:8px">
+      <label>Nome<input type="text" id="nu-nome" maxlength="60"></label>
+      <label>E-mail<input type="text" id="nu-mail" maxlength="80"></label>
+      <label>Perfil<select id="nu-perfil"><option>Funcionário</option><option>Gerente</option></select></label>
+      <button class="btn" id="nu-add">Cadastrar</button>
+    </div></div>
+  <div class="wrap"><table><tr><th>Nome</th><th>E-mail</th><th>Perfil</th></tr>
+  ${S.users.map(u=>`<tr><td>${esc(u.nome)}</td><td>${esc(u.email)}</td><td><select data-uperfil="${u.id}" aria-label="Perfil de ${esc(u.nome)}"><option${u.perfil==='Funcionário'?' selected':''}>Funcionário</option><option${u.perfil==='Gerente'?' selected':''}>Gerente</option></select></td></tr>`).join('')}</table></div>
+  <p class="peq-txt">O login é simulado: não há senha neste protótipo. Funcionário não vê esta aba.</p>`;
+}
+function viewHist(){
+  const m=[...S.movs].reverse().slice(0,40);
+  return`<h2 style="margin-top:8px">Histórico de movimentações</h2>
+  <div class="wrap"><table><tr><th>Data</th><th>Produto</th><th>Tipo</th><th class="n">Qtd.</th><th class="n">Valor</th><th>Validade do lote</th><th>Quem registrou</th></tr>
+  ${m.length?m.map(x=>{const l=S.lotes.find(l=>l.id===x.lote),p=l?prod(l.prod):null;
+    return`<tr><td>${new Date(x.dt).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}</td><td>${p?esc(p.nome):'-'}</td><td>${x.tipo}${x.motivo?` (${esc(x.motivo)})`:''}</td><td class="n">${x.qtd}</td><td class="n">${x.valor!=null?rs(x.valor):'-'}</td><td>${l?br(l.val):'-'}</td><td>${esc(userName(x.user))}</td></tr>`}).join('')
+    :'<tr><td colspan="7">Nenhuma movimentação ainda.</td></tr>'}</table></div>`;
+}
+
+function render(){
+  const n=contaAlertas();
+  $('#nav').innerHTML=tabsAtuais().map(([k,t])=>`<button data-tab="${k}"${tab===k?' aria-current="page"':''}>${t}${k==='inicio'&&n?` (${n} avisos)`:''}</button>`).join('');
+  document.title=(n?`(${n}) `:'')+'WebStoque';
+  $('#perfil').innerHTML=S.users.map(u=>`<option value="${u.id}">${esc(u.nome)} (${u.perfil})</option>`).join('');$('#perfil').value=S.me;
+  if(tab==='usuarios'&&!gerente())tab='inicio';
+  $('#view').innerHTML={inicio:viewInicio,produtos:viewProdutos,mov:viewMov,hist:viewHist,usuarios:viewUsuarios}[tab]();
+  if(tab==='produtos')drawTable();
+  if(tab==='mov')toggleTipo();
+}
+
+/* eventos */
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-tab],[data-desc],#nu-add,#np-add,#m-go,#reset,#avisos');if(!t)return;
+  if(t.dataset.tab)return go(t.dataset.tab);
+  if(t.id==='reset'){S=seed();save();msg('');render();return msg('Dados de exemplo restaurados.')}
+  if(t.id==='avisos')return Notification.requestPermission().then(r=>{render();msg(r==='granted'?'Avisos do navegador ativados.':'Os avisos não foram permitidos.',r!=='granted')});
+  if(t.dataset.desc){
+    const l=S.lotes.find(x=>x.id===+t.dataset.desc);if(!l||l.qtd<=0)return;
+    const p=prod(l.prod),q=l.qtd,m=registrar(l,'Descarte',q,'Vencido');
+    render();return msg(`Lote de ${p.nome} descartado: ${q} un., perda de ${rs(m.valor)}.`)}
+  if(t.id==='nu-add'){
+    const nome=$('#nu-nome').value.trim(),mail=$('#nu-mail').value.trim().toLowerCase();
+    if(!nome)return msg('Digite o nome do usuário.',1);
+    if(!/^\S+@\S+\.\S+$/.test(mail))return msg('Digite um e-mail válido.',1);
+    if(S.users.some(u=>u.email.toLowerCase()===mail))return msg('Já existe um usuário com esse e-mail.',1);
+    S.users.push({id:S.next.user++,nome,email:mail,perfil:$('#nu-perfil').value});
+    save();render();return msg(`${nome} cadastrado.`)}
+  if(t.id==='np-add'){
+    const nome=$('#np-nome').value.trim(),min=+$('#np-min').value;
+    if(!nome)return msg('Digite o nome do produto.',1);
+    if(S.prods.some(p=>p.nome.toLowerCase()===nome.toLowerCase()))return msg('Esse produto já está cadastrado.',1);
+    if(!(min>=0))return msg('O estoque mínimo precisa ser zero ou mais.',1);
+    S.prods.push({id:S.next.prod++,nome,cod:$('#np-cod').value.trim(),min,cat:+$('#np-cat').value});
+    save();render();return msg(`${nome} cadastrado.`)}
+  if(t.id==='m-go'){
+    const p=prod(+$('#m-prod').value),qtd=Math.floor(+$('#m-qtd').value),tipo=tipoAtual();
+    if(!(qtd>0))return msg('A quantidade precisa ser maior que zero.',1);
+    let lote;
+    if(tipo==='Entrada'){
+      const val=$('#m-val').value;
+      if(!val)return msg('Informe a validade do lote.',1);
+      if(dias(val)<0)return msg('Essa validade já passou. Confira a data do produto.',1);
+      const custoTxt=$('#m-custo').value;
+      if(custoTxt===''||!(+custoTxt>=0))return msg('Informe o custo por unidade (zero ou mais).',1);
+      const custo=Math.round(+custoTxt*100)/100;
+      lote=S.lotes.find(l=>l.prod===p.id&&l.val===val&&l.custo===custo);
+      if(!lote){lote={id:S.next.lote++,prod:p.id,val,qtd:0,custo};S.lotes.push(lote)}
+    }else{
+      lote=S.lotes.find(l=>l.id===+$('#m-lote').value);
+      if(!lote)return msg('Esse produto não tem lote com estoque.',1);
+      if(qtd>lote.qtd)return msg(`O lote só tem ${lote.qtd} unidades.`,1);
+    }
+    const m=registrar(lote,tipo,qtd,tipo==='Descarte'?$('#m-mot').value:null);
+    render();
+    const f=flags(p).filter(x=>x!=='ok');
+    msg(`${tipo} de ${qtd} un. de ${p.nome} registrada`+(tipo==='Descarte'?` (perda de ${rs(m.valor)})`:tipo==='Entrada'?` (${rs(m.valor)}, a ${rs(lote.custo)} cada)`:` (valor ${rs(m.valor)})`)+'.'+(f.length?` Situação agora: ${f.map(x=>LBL[x]).join(', ')}.`:''));
+  }
+});
+document.addEventListener('input',e=>{
+  if(e.target.id==='busca'){busca=e.target.value;drawTable()}
+  else if(e.target.id==='m-qtd'||e.target.id==='m-custo')preview();
+});
+document.addEventListener('change',e=>{
+  const t=e.target;
+  if(t.id==='filtro'){filtro=t.value;drawTable()}
+  else if(t.id==='perfil'){S.me=+t.value;save();msg('');render()}
+  else if(t.id==='alertDays'){const n=Math.floor(+t.value);if(n>=1&&n<=60){S.alertDays=n;save();render();msg(`Agora os lotes aparecem como "A vencer" ${n} dias antes da validade.`)}else msg('Use um valor entre 1 e 60 dias.',1)}
+  else if(t.dataset.min){const p=prod(+t.dataset.min),n=Math.floor(+t.value);if(n>=0){p.min=n;save();drawTable();msg(`Mínimo de ${p.nome}: ${n}.`)}}
+  else if(t.dataset.uperfil){
+    const u=S.users.find(x=>x.id===+t.dataset.uperfil),novo=t.value;
+    if(u.perfil==='Gerente'&&novo!=='Gerente'&&S.users.filter(x=>x.perfil==='Gerente').length<2){render();return msg('Precisa existir pelo menos um gerente.',1)}
+    u.perfil=novo;save();render();msg(`${u.nome} agora é ${novo}.`)}
+  else if(t.id==='m-prod'){if(tipoAtual()!=='Entrada')fillLotes();else $('#m-custo').value=ultimoCusto(prod(+t.value));preview()}
+  else if(t.id==='m-lote')preview();
+  else if(t.id==='m-tipo')toggleTipo();
+});
+render();
+</script>
+</body>
+</html>
 
